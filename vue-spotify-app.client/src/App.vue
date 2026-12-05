@@ -100,6 +100,11 @@
                 Track Lists
               </QItemSection>
             </QItem>
+            <QItem clickable to="/exportlist">
+              <QItemSection>
+                Export Lists
+              </QItemSection>
+            </QItem>
             <QItem clickable @click="logoutClick()">
               <QItemSection>
                 Log out

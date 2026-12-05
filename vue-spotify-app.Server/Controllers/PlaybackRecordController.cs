@@ -131,7 +131,7 @@ namespace vue_spotify_app.Server.Controllers
                 var user = await _dataContext.Users.FirstOrDefaultAsync(u => u.ID.ToString() == userId);
 
                 var data = await _playbackRecordService.GeneratePlaybackReport(user, startDate, endDate);
-                var fileName = $"Spotify data analysis ${DateTime.UtcNow:yyyy:MMM:dd}";
+                var fileName = $"Spotify data analysis {DateTime.UtcNow:yyyy:MMM:dd}";
 
                 return File(
                     data,

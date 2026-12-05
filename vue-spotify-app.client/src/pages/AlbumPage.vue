@@ -114,27 +114,32 @@
     <div class="text-h4">Album not found</div>
     <div class="text-subtitle1">The album you are looking for does not exist or has been removed.</div>
   </div>
+  <div v-else class="q-pa-md">
+    <div class="text-h4">Error</div>
+    <div class="text-subtitle1">Something went wrong when fetching data.</div>
+    <QBtn label="Try again" @click="getAlbum()"/>
+  </div>
 </template>
 <script setup lang="ts">
 
-    import { onBeforeMount, ref } from "vue";
-    import AlbumViewModel from "../classes/albumViewModel";
-    import TrackViewModel from "../classes/trackViewModel";
-import { useRoute } from "vue-router";
-import axios, { AxiosError } from "axios";
-import { date, Dialog, Notify } from "quasar";
-import ConvertMilisecondsToMinutesAndSeconds from "@/helperFunctions/convertMilisecondsToMinutesAndSeconds";
+  import { onBeforeMount, ref } from "vue";
+  import AlbumViewModel from "../classes/albumViewModel";
+  import TrackViewModel from "../classes/trackViewModel";
+  import { useRoute } from "vue-router";
+  import axios, { AxiosError } from "axios";
+  import { date, Dialog, Notify } from "quasar";
+  import ConvertMilisecondsToMinutesAndSeconds from "@/helperFunctions/convertMilisecondsToMinutesAndSeconds";
   import AddTrackToQueueDialog from '@/dialogs/addTrackToQueueDialog.vue';
-import { useTitle } from "@vueuse/core";
+  import { useTitle } from "@vueuse/core";
 
-    const route = useRoute();
-    const title = useTitle();
+  const route = useRoute();
+  const title = useTitle();
 
-    const album = ref<AlbumViewModel | null>(null);
-    const tracks = ref<TrackViewModel[]>([]);
+  const album = ref<AlbumViewModel | null>(null);
+  const tracks = ref<TrackViewModel[]>([]);
 
-    const albumStatusCode = ref<number | null>(null);
-    const tracksStatusCode = ref<number | null>(null);
+  const albumStatusCode = ref<number | null>(null);
+  const tracksStatusCode = ref<number | null>(null);
 
       // Represents the columns to be displayed in the table.
   const columns = [
@@ -211,13 +216,21 @@ import { useTitle } from "@vueuse/core";
   });
 
   onBeforeMount(async () => {
+    await getAlbum();
+  });
+
+  async function getAlbum() {
+
     const albumId = route.params.id as string;
+
     try{
         const response = await axios.get(`/api/album/getalbumwithtracks/${albumId}`);
+
         album.value = response.data.album as AlbumViewModel;
         tracks.value = response.data.tracks as TrackViewModel[];
         pagination.value.rowsNumber = album.value.numberOfTracks;
         title.value = `${album.value.name} - ${album.value.albumType} by ${album.value.artists.map((x) => x.name).join(", ")}`;
+
         albumStatusCode.value = response.status;
         tracksStatusCode.value = response.status;
     }
@@ -225,14 +238,15 @@ import { useTitle } from "@vueuse/core";
         console.error("Error fetching album data:", error);
         albumStatusCode.value = (error as AxiosError).response?.status || 500;
     }
-  });
+  }
 
   async function getTracks(){
     try{
       tracksStatusCode.value = null;
-      console.log(tracksStatusCode.value);
+      
       const albumId = route.params.id as string;
       const response = await axios.get(`/api/album/gettracks?albumId=${albumId}&offset=${(pagination.value.page - 1) * pagination.value.rowsPerPage}`);
+      
       tracks.value = response.data as TrackViewModel[];
       tracksStatusCode.value = response.status;
     }

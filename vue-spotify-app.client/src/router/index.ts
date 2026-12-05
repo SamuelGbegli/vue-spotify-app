@@ -15,6 +15,7 @@ import ViewTrackPage from '@/pages/ViewTrackPage.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import ViewTrackListPage from '@/pages/ViewTrackListPage.vue'
 import AlbumPage from '@/pages/AlbumPage.vue'
+import ExportPage from '@/pages/ExportPage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -99,6 +100,13 @@ const router = createRouter({
       component: ExtendedRecordPage,
       meta: {
         title: "Extended Records",
+      }
+    },
+    {
+      path: "/exportlist",
+      component: ExportPage,
+      meta: {
+        title: "Export",
       }
     },
     {

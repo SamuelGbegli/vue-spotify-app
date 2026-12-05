@@ -3,4 +3,5 @@ export default class ArtistViewModel{
     name: string
     externalURL: string;
     index: number;
+    imageLink: string;
 }

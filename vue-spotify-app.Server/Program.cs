@@ -40,6 +40,7 @@ builder.Services.AddScoped<SearchService>();
 builder.Services.AddScoped<ExtendedRecordService>();
 builder.Services.AddScoped<TrackListService>();
 builder.Services.AddScoped<AlbumService>();
+builder.Services.AddScoped<ExportService>();
 
 builder.Services.AddHostedService<SyncPlaybackRecordService>();
 builder.Services.AddHostedService<SyncLikedSongsLibraryService>();
