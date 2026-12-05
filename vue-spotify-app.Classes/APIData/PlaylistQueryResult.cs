@@ -1,6 +1,7 @@
 ﻿namespace vue_spotify_app.Classes.APIData
 {
-    public class PlaylistQueryResult
+    public class PlaylistQueryResult : QueryResult
     {
+        public List<PlaylistItem> items { get; set; }
     }
 }

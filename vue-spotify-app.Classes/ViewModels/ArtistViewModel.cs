@@ -33,5 +33,9 @@ namespace vue_spotify_app.Classes
         /// index of 0, with featured and supporting artists having higher indexes.
         /// </summary>
         public int Index { get; set; }
+        /// <summary>
+        /// A link to an image of the artist
+        /// </summary>
+        public string? ImageLink { get; set; }
     }
 }

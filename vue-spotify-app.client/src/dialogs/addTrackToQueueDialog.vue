@@ -90,8 +90,8 @@
     import { onBeforeMount, ref } from 'vue';
     import axios, { AxiosError } from 'axios';
     import { Notify, Loading, useDialogPluginComponent } from 'quasar';
-import ConvertMilisecondsToMinutesAndSeconds from '@/helperFunctions/convertMilisecondsToMinutesAndSeconds';
-import TrackPreviewCard from '@/components/TrackPreviewCard.vue';
+    import ConvertMilisecondsToMinutesAndSeconds from '@/helperFunctions/convertMilisecondsToMinutesAndSeconds';
+    import TrackPreviewCard from '@/components/TrackPreviewCard.vue';
 
     const props = defineProps<{
       tracks: TrackViewModel[];
@@ -194,7 +194,7 @@ async function onOK(){
         deviceId: selectedDevice.value?.id
       });
   Notify.create({
-          message: `Successfully added ${props.tracks.length} ${props.tracks.length != 1 ? "tracks" : "track"} to queue.`,
+          message: `Successfully added ${props.tracks.length != 1 ? props.tracks.length + " tracks" : "track"} to queue.`,
           color: "green"
         });
   onDialogOK();

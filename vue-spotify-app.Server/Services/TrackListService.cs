@@ -167,5 +167,18 @@ namespace vue_spotify_app.Server.Services
                 await _dataContext.SaveChangesAsync(cancellationToken);
             }
         }
+ 
+        public async Task<List<TrackListViewModel>> GetAllLists(User user)
+        {
+            var trackLists = await _dataContext.TrackLists
+                .Where(tl => tl.UserID == user.SpotifyUserID)
+                .Select(l => new TrackListViewModel
+                {
+                    ID = l.ID,
+                    Name = l.Name
+                }).ToListAsync();
+
+            return trackLists;
+        }
     }
 }
