@@ -29,9 +29,9 @@ export const useAuthStore = defineStore('auth', {
       localStorage.setItem('avatar_link', value)
       this.avatar = value
     },
-    setLoggedIn(value: number) {
-      localStorage.setItem('logged_in', value.toString())
-      this.loggedIn = value.toString();
+    setLoggedIn(value: number | null) {
+      localStorage.setItem('logged_in', value?.toString() || '')
+      this.loggedIn = value?.toString() || '';
     },
     setRedirectPath(value: string) {
       localStorage.setItem('redirect_path', value)

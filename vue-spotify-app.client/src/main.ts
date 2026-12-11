@@ -11,11 +11,11 @@ import App from './App.vue'
 import router from './router'
 import { useAuthStore } from './stores/authStore'
 import { useTitle } from '@vueuse/core'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 const title = useTitle();
 
-const app = createApp(App)
+const app = createApp(App);
 
 app.use(createPinia())
 app.use(router)
@@ -26,48 +26,65 @@ app.use(Quasar, {
     Notify
   },
   lang: quasarLang
-})
+});
 
-app.mount('#app')
+app.mount('#app');
 
 router.beforeEach(async (to) => {
   const authStore = useAuthStore()
 
   const code = to.query.code?.toString()
   if (code) {
+    authStore.setLoggedIn(null);
     try {
-      const code_verifier = authStore.codeVerifier
-
-      const response = await axios.get(`/api/auth/callback?code=${code}&state=a&redirectpath=${authStore.redirectPath}`)
+      await axios.get(`/api/auth/callback?code=${code}&state=a&redirectpath=${authStore.redirectPath}`);
 
       //Gets profile
-      const profileResponse = await axios.get('/api/auth/me')
-
-      authStore.setUserName(profileResponse.data.displayName)
-      authStore.setAvatar(profileResponse.data.profileImageLink)
-      authStore.setLoggedIn(200)
-
-      const url = new URL(window.location.href)
-      const searchParams = new URLSearchParams(url.search)
-      searchParams.delete('code')
-      searchParams.delete('state')
-      url.searchParams.delete('code')
-      url.searchParams.delete('state')
+      await checkIfLoggedIn(true);
 
       title.value = to.meta.title as string || 'Vue Spotify App';
       router.replace(authStore.redirectPath);
     }
     catch (ex) {
-      title.value = 'Error';
-      const error = ex as AxiosError;
-      authStore.setLoggedIn(error.response?.status || 0);
+
+      if(await checkIfLoggedIn(false)){
+        title.value = to.meta.title as string || 'Vue Spotify App';
+        router.replace(to.fullPath);
+      }
+      else{
+        const error = ex as AxiosError;
+        authStore.setLoggedIn(error.response?.status || 500);
+      }
     }
 
 
   }
   else{
+    await checkIfLoggedIn(false);
     title.value = to.meta.title as string || 'Vue Spotify App';
   }
 
   }
-)
+);
+
+async function checkIfLoggedIn(loggingIn: boolean): Promise<boolean> {
+  const authStore = useAuthStore();
+
+  try{
+    const response = await axios.get('/api/auth/me');
+
+    if(loggingIn){
+      authStore.setUserName(response.data.displayName);
+      authStore.setAvatar(response.data.profileImageLink);
+
+      authStore.setLoggedIn(response.status);
+    }
+
+    return response.status === 200;
+  }
+  catch (ex) {
+    const error = ex as AxiosError;
+    authStore.setLoggedIn(error.response?.status || 500);
+    return false;
+  }
+}

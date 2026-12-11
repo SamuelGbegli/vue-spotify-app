@@ -274,9 +274,7 @@ namespace vue_spotify_app.Server
                     r.AlbumSortName,
                     r.Length,
                     r.DateAdded,
-                    LastPlayedAt = ps == null ?
-                    (DateTime?) null
-                    : ps.LastRecordedPlayDate
+                    LastPlayedAt = ps == null ? null : ps.LastRecordedPlayDate
                 });
 
             // Applies search filter to query

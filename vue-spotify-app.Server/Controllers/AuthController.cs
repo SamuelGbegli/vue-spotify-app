@@ -22,6 +22,11 @@ namespace vue_spotify_app.Server.Controllers
         [HttpGet("callback")]
         public async Task<IActionResult> Callback([FromQuery] string code, [FromQuery] string state)
         {
+            if(User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                return BadRequest("User is already authenticated.");
+            }
+
             if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(state))
             {
                 return BadRequest("Missing code or state.");
