@@ -24,7 +24,7 @@ namespace vue_spotify_app.Server.Controllers
         {
             if(User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return BadRequest("User is already authenticated.");
+                return Ok();
             }
 
             if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(state))
@@ -49,6 +49,19 @@ namespace vue_spotify_app.Server.Controllers
             {
                 var userProfile = await _authService.GetUserProfile(User.Claims.FirstOrDefault(c => c.Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier").Value);
                 return Ok(userProfile);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet("isloggedin")]
+        public async Task<IActionResult> IsLoggedIn()
+        {
+            try
+            {
+                return Ok(User.Identity != null && User.Identity.IsAuthenticated);
             }
             catch (Exception ex)
             {

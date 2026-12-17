@@ -3,7 +3,7 @@
   import { useAuthStore } from './stores/authStore'
   import { useRoute } from 'vue-router'
   import { onMounted, ref } from 'vue'
-  import { date, type QItemSection } from 'quasar';
+  import { Loading, type QItemSection } from 'quasar';
 
   const rightDrawerOpen = ref(false);
 
@@ -32,14 +32,22 @@
   }
 
   async function logoutClick() {
-  authStore.logout()
+    Loading.show({
+      message: "Logging out..."
+    });
+
     try {
       await axios.get("/api/auth/logout");
+      authStore.logout();
     }
     catch (ex) {
       const error = ex as AxiosError;
       console.log(error);
       alert("Error logging out. Please try again.");
+    }
+
+    finally {
+      Loading.hide();
     }
   }
 
@@ -54,10 +62,19 @@
           <q-toolbar-title>
             Vue Spotify Portal
           </q-toolbar-title>
-          <q-btn v-if="authStore.loggedIn === '200'" dense flat round icon="menu" @click="toggleRightDrawer" />
+          <q-btn v-if="authStore.loggedIn === '200'"
+                 dense
+                 flat
+                 round
+                 icon="menu"
+                 @click="toggleRightDrawer" />
         </q-toolbar>
       </q-header>
-      <QDrawer v-if="authStore.loggedIn === '200'" v-model="rightDrawerOpen" side="right" overlay bordered>
+      <QDrawer v-if="authStore.loggedIn === '200'"
+               v-model="rightDrawerOpen"
+               side="right"
+               overlay
+               bordered>
         <QScrollArea class="fit">
           <QList>
             <QItem clickable to="/">
@@ -109,15 +126,11 @@
         </QScrollArea>
       </QDrawer>
       <q-page-container>
-      <router-view v-if="authStore.loggedIn === '200'"/>
-      <div v-else-if="authStore.loggedIn === ''" class="q-pa-md q-gutter-md q-mt-xl q-mb-xl flex flex-center column">
-        <div class="text-h4">Loading...</div>
-          <p>Please wait while we check your login status.</p>
-        </div>
-        <div v-else class="q-pa-md q-gutter-md q-mt-xl q-mb-xl flex flex-center column">
+        <router-view v-if="authStore.loggedIn === '200'" />
+        <div v-else class="q-pa-md q-gutter-md q-mt-md flex items-start column">
           <div class="text-h4">Unauthenticated</div>
           <p>You need to be logged in to view this page.</p>
-          <q-btn label="Login" @click="loginWithSpotifyClick()"/>
+          <q-btn label="Login" @click="redirectToSpotifyAuthorise()" />
         </div>
       </q-page-container>
     </q-layout>

@@ -31,60 +31,70 @@ app.use(Quasar, {
 app.mount('#app');
 
 router.beforeEach(async (to) => {
-  const authStore = useAuthStore()
+  const authStore = useAuthStore();
 
-  const code = to.query.code?.toString()
+  const code = to.query.code?.toString();
   if (code) {
     authStore.setLoggedIn(null);
+    Loading.show({
+      message: 'Logging in...',
+    });
+
     try {
       await axios.get(`/api/auth/callback?code=${code}&state=a&redirectpath=${authStore.redirectPath}`);
 
       //Gets profile
-      await checkIfLoggedIn(true);
+      const response = await axios.get('/api/auth/me');
+
+      authStore.setUserName(response.data.displayName);
+      authStore.setAvatar(response.data.profileImageLink);      
+    
 
       title.value = to.meta.title as string || 'Vue Spotify App';
       router.replace(authStore.redirectPath);
     }
     catch (ex) {
 
-      if(await checkIfLoggedIn(false)){
-        title.value = to.meta.title as string || 'Vue Spotify App';
-        router.replace(to.fullPath);
-      }
-      else{
-        const error = ex as AxiosError;
-        authStore.setLoggedIn(error.response?.status || 500);
-      }
+      const error = ex as AxiosError;
+      authStore.setLoggedIn(error.response?.status || 500);
+    }
+    finally {
+      Loading.hide();
     }
 
 
   }
   else{
-    await checkIfLoggedIn(false);
+    await checkIfLoggedIn();
     title.value = to.meta.title as string || 'Vue Spotify App';
   }
 
   }
 );
 
-async function checkIfLoggedIn(loggingIn: boolean): Promise<boolean> {
+async function checkIfLoggedIn(){
   const authStore = useAuthStore();
 
   try{
-    const response = await axios.get('/api/auth/me');
-
-    if(loggingIn){
-      authStore.setUserName(response.data.displayName);
-      authStore.setAvatar(response.data.profileImageLink);
-
-      authStore.setLoggedIn(response.status);
+    const response = await axios.get('/api/auth/isloggedin');
+    if(response.data === true){
+      if(authStore.loggedIn !== "200"){
+        const profileResponse = await axios.get('/api/auth/me');
+        authStore.setUserName(profileResponse.data.displayName);
+        authStore.setAvatar(profileResponse.data.profileImageLink);
+        authStore.setLoggedIn(200);
+      }
     }
-
-    return response.status === 200;
+    
+    else {
+      authStore.setLoggedIn(401);
+      authStore.setUserName("");
+      authStore.setAvatar("");
+    }
   }
   catch (ex) {
     const error = ex as AxiosError;
+    console.log(error.response?.data);
     authStore.setLoggedIn(error.response?.status || 500);
-    return false;
   }
 }
