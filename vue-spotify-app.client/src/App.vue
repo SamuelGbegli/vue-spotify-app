@@ -1,14 +1,13 @@
 <script setup lang="ts">
-  import axios from 'axios'
+  import axios, { AxiosError } from 'axios'
   import { useAuthStore } from './stores/authStore'
   import { useRoute } from 'vue-router'
   import { onMounted, ref } from 'vue'
-  import { date, type QItemSection } from 'quasar';
+  import { Loading, type QItemSection } from 'quasar';
 
   const rightDrawerOpen = ref(false);
 
-  const authStore = useAuthStore()
-  const route = useRoute()
+  const authStore = useAuthStore();
 
   function toggleRightDrawer() {
     rightDrawerOpen.value = !rightDrawerOpen.value;
@@ -33,13 +32,22 @@
   }
 
   async function logoutClick() {
-  authStore.logout()
+    Loading.show({
+      message: "Logging out..."
+    });
+
     try {
       await axios.get("/api/auth/logout");
+      authStore.logout();
     }
-    catch (error) {
-      console.log(error as AxiosError);
+    catch (ex) {
+      const error = ex as AxiosError;
+      console.log(error);
       alert("Error logging out. Please try again.");
+    }
+
+    finally {
+      Loading.hide();
     }
   }
 
@@ -47,22 +55,26 @@
 </script>
 
 <template>
-  <div v-if="authStore.loggedIn != '200'">
-    <h3>Unauthenticated</h3>
-    <p>You need to be logged in to view this resource.</p>
-    <q-btn label="Login" @click="loginWithSpotifyClick()"/>
-  </div>
-  <div v-else>
+  <div>
     <q-layout view="hhh lpR fFf">
       <q-header class="bg-green text-white">
         <q-toolbar>
           <q-toolbar-title>
             Vue Spotify Portal
           </q-toolbar-title>
-          <q-btn dense flat round icon="menu" @click="toggleRightDrawer" />
+          <q-btn v-if="authStore.loggedIn === '200'"
+                 dense
+                 flat
+                 round
+                 icon="menu"
+                 @click="toggleRightDrawer" />
         </q-toolbar>
       </q-header>
-      <QDrawer v-model="rightDrawerOpen" side="right" overlay bordered>
+      <QDrawer v-if="authStore.loggedIn === '200'"
+               v-model="rightDrawerOpen"
+               side="right"
+               overlay
+               bordered>
         <QScrollArea class="fit">
           <QList>
             <QItem clickable to="/">
@@ -114,7 +126,12 @@
         </QScrollArea>
       </QDrawer>
       <q-page-container>
-      <router-view/>
+        <router-view v-if="authStore.loggedIn === '200'" />
+        <div v-else class="q-pa-md q-gutter-md q-mt-md flex items-start column">
+          <div class="text-h4">Unauthenticated</div>
+          <p>You need to be logged in to view this page.</p>
+          <q-btn label="Login" @click="redirectToSpotifyAuthorise()" />
+        </div>
       </q-page-container>
     </q-layout>
   </div>

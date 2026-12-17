@@ -22,7 +22,7 @@
                         <QSpace/>
                         <QBtn label="Export" :disable="selectedLists < 1" @click="exportLists()"/>
                     </div>
-            </template>
+                </template>
           </QTable>
             </QTabPanel>
             <QTabPanel name="id">
